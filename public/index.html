@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ArenaX — Gaming Tournament Platform</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0f; --bg2: #111118; --bg3: #1a1a42; --card: #13131e;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.12);
+    --text: #f0f0ff; --muted: #8888aa; --accent: #7c6afc;
+    --accent2: #00e5a0; --danger: #ff4d6d; --warn: #ffb830; --gold: #ffd700;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+  nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; height: 58px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+  .logo span { color: var(--accent2); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { background: none; border: none; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all .2s; }
+  .nav-tab:hover { background: var(--bg3); color: var(--text); }
+  .nav-tab.active { background: var(--bg3); color: var(--accent); border: 1px solid rgba(124,106,252,0.3); }
+  .wallet-pill { background: var(--bg3); border: 1px solid var(--border2); border-radius: 20px; padding: 6px 14px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all .2s; }
+  .wallet-pill:hover { border-color: var(--accent2); }
+  .wallet-amount { color: var(--accent2); font-weight: 600; }
+  .page { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+  .page-title { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+  .page-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .tournaments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .t-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s; }
+  .t-card:hover { transform: translateY(-3px); border-color: var(--border2); }
+  .t-card-banner { height: 90px; display: flex; align-items: center; justify-content: center; font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+  .t-card-body { padding: 16px; }
+  .t-card-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .t-card-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+  .badge-live { background: rgba(255,77,109,.15); color: var(--danger); border: 1px solid rgba(255,77,109,.3); }
+  .badge-open { background: rgba(0,229,160,.1); color: var(--accent2); border: 1px solid rgba(0,229,160,.25); }
+  .badge-soon { background: rgba(255,184,48,.1); color: var(--warn); border: 1px solid rgba(255,184,48,.25); }
+  .badge-closed { background: rgba(136,136,170,.1); color: var(--muted); border: 1px solid var(--border); }
+  .t-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .t-stat { background: var(--bg3); border-radius: 8px; padding: 8px 10px; }
+  .t-stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .t-stat-val { font-size: 15px; font-weight: 600; margin-top: 2px; }
+  .prize-val { color: var(--gold); }
+  .btn { border: none; border-radius: 8px; padding: 9px 18px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6a5aeb; }
+  .btn-secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .btn-secondary:hover { background: var(--bg2); }
+  .btn-danger { background: rgba(255,77,109,.15); color: var(--danger); border: 1px solid rgba(255,77,109,.3); }
+  .btn-danger:hover { background: rgba(255,77,109,.25); }
+  .btn-success { background: rgba(0,229,160,.12); color: var(--accent2); border: 1px solid rgba(0,229,160,.3); }
+  .btn-success:hover { background: rgba(0,229,160,.2); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-gold { background: rgba(255,215,0,.12); color: var(--gold); border: 1px solid rgba(255,215,0,.3); }
+  .btn-gold:hover { background: rgba(255,215,0,.2); }
+  .btn-full { width: 100%; }
+  .btn-phonepe { background: #5f259f; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-phonepe:hover { background: #4a1a7a; }
+  .btn-phonepe:disabled { opacity: .5; cursor: not-allowed; }
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; max-width: 600px; }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .form-row input, .form-row select, .form-row textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 10px 13px; outline: none; transition: border-color .2s; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--accent); }
+  .form-row select option { background: var(--bg3); }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-submit-row { display: flex; gap: 12px; margin-top: 20px; }
+  .wallet-hero { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; display: flex; align-items: center; gap: 24px; }
+  .wallet-icon { width: 60px; height: 60px; border-radius: 14px; background: rgba(0,229,160,.1); border: 1px solid rgba(0,229,160,.25); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .wallet-balance-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .wallet-balance-amount { font-family: 'Rajdhani', sans-serif; font-size: 40px; font-weight: 700; color: var(--accent2); line-height: 1; }
+  .wallet-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .wallet-action-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .wallet-action-title { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 14px; }
+  .wallet-input-group { display: flex; gap: 10px; }
+  .wallet-input-group input { flex: 1; background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 9px 12px; outline: none; transition: border-color .2s; }
+  .wallet-input-group input:focus { border-color: var(--accent2); }
+  .txn-list { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .txn-header { padding: 16px 20px; border-bottom: 1px solid var(--border); font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 600; }
+  .txn-item { padding: 13px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .txn-item:last-child { border-bottom: none; }
+  .txn-desc { font-size: 13px; }
+  .txn-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .txn-amount-pos { color: var(--accent2); font-weight: 600; font-size: 14px; }
+  .txn-amount-neg { color: var(--danger); font-weight: 600; font-size: 14px; }
+  .my-t-table { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .my-t-table table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .my-t-table th { padding: 12px 16px; text-align: left; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); font-weight: 500; }
+  .my-t-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); }
+  .my-t-table tr:last-child td { border-bottom: none; }
+  .my-t-table tr:hover td { background: rgba(255,255,255,.02); }
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 18px; font-size: 13px; color: var(--text); z-index: 999; transform: translateY(80px); opacity: 0; transition: all .3s; max-width: 300px; line-height: 1.5; }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: rgba(0,229,160,.4); }
+  #toast.error { border-color: rgba(255,77,109,.4); }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--border2); border-radius: 16px; padding: 28px; width: 90%; max-width: 480px; }
+  .modal-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+  .modal-detail-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .modal-detail-row:last-of-type { border-bottom: none; }
+  .modal-detail-label { color: var(--muted); }
+  .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+  .modal-actions .btn { flex: 1; }
+  .game-bgmi { background: linear-gradient(135deg, #1a1a00, #3d2e00); }
+  .game-valorant { background: linear-gradient(135deg, #1a0010, #3d0020); }
+  .game-freefire { background: linear-gradient(135deg, #001a0a, #003d1a); }
+  .game-codm { background: linear-gradient(135deg, #001020, #002040); }
+  .game-pubg { background: linear-gradient(135deg, #0f0a00, #2a1f00); }
+  .game-cs2 { background: linear-gradient(135deg, #00101a, #002040); }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .stat-box-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .stat-box-val { font-family: 'Rajdhani', sans-serif; font-size: 26px; font-weight: 700; }
+  .progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+  .progress-fill.green { background: var(--accent2); }
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tag-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--muted); margin: 3px; cursor: pointer; transition: all .2s; }
+  .tag-chip:hover, .tag-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(124,106,252,.1); }
+  .phonepe-logo { width: 20px; height: 20px; background: #fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #5f259f; font-weight: 700; }
+  .payment-note { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; line-height: 1.5; }
+  .quick-amounts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ARENA<span>X</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goPage('home')">Tournaments</button>
+    <button class="nav-tab" onclick="goPage('create')">+ Create</button>
+    <button class="nav-tab" onclick="goPage('myteam')">My Entries</button>
+    <button class="nav-tab" onclick="goPage('wallet')">Wallet</button>
+    <button class="nav-tab" onclick="goPage('admin')">Admin</button>
+  </div>
+  <div class="wallet-pill" onclick="goPage('wallet')">
+    💰 <span class="wallet-amount" id="nav-balance">₹0</span>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="page-title">Live Tournaments</div>
+  <div class="page-subtitle">Join, compete, and win real cash prizes</div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-box-label">Active</div><div class="stat-box-val" id="stat-active">0</div></div>
+    <div class="stat-box"><div class="stat-box-label">Total Prize Pool</div><div class="stat-box-val" style="color:var(--gold)" id="stat-prize">₹0</div></div>
+    <div class="stat-box"><div class="stat-box-label">My Entries</div><div class="stat-box-val" style="color:var(--accent)" id="stat-entries">0</div></div>
+    <div class="stat-box"><div class="stat-box-label">My Winnings</div><div class="stat-box-val" style="color:var(--accent2)" id="stat-winnings">₹0</div></div>
+  </div>
+  <div class="filter-row">
+    <div class="tag-chip active" onclick="filterGame('all',this)">All Games</div>
+    <div class="tag-chip" onclick="filterGame('BGMI',this)">BGMI</div>
+    <div class="tag-chip" onclick="filterGame('Valorant',this)">Valorant</div>
+    <div class="tag-chip" onclick="filterGame('Free Fire',this)">Free Fire</div>
+    <div class="tag-chip" onclick="filterGame('CODM',this)">CODM</div>
+    <div class="tag-chip" onclick="filterGame('PUBG PC',this)">PUBG PC</div>
+    <div class="tag-chip" onclick="filterGame('CS2',this)">CS2</div>
+  </div>
+  <div class="tournaments-grid" id="tournaments-grid"></div>
+</div>
+
+<!-- CREATE -->
+<div class="page" id="page-create">
+  <div class="page-title">Create Tournament</div>
+  <div class="page-subtitle">Set up a new competition</div>
+  <div class="form-card">
+    <div class="form-row"><label>Tournament Name</label><input type="text" id="f-name" placeholder="e.g. BGMI Grand Masters Season 3"></div>
+    <div class="form-grid-2">
+      <div class="form-row"><label>Game</label><select id="f-game"><option>BGMI</option><option>Valorant</option><option>Free Fire</option><option>CODM</option><option>PUBG PC</option><option>CS2</option></select></div>
+      <div class="form-row"><label>Mode</label><select id="f-mode"><option>Squad (4v4)</option><option>Duo (2v2)</option><option>Solo</option><option>5v5</option><option>Battle Royale</option></select></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row"><label>Entry Fee (₹)</label><input type="number" id="f-fee" placeholder="50" min="0"></div>
+      <div class="form-row"><label>Prize Pool (₹)</label><input type="number" id="f-prize" placeholder="5000" min="0"></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row"><label>Max Slots</label><input type="number" id="f-slots" placeholder="16" min="2"></div>
+      <div class="form-row"><label>Status</label><select id="f-status"><option value="open">Open</option><option value="soon">Coming Soon</option><option value="live">Live Now</option><option value="closed">Closed</option></select></div>
+    </div>
+    <div class="form-row"><label>Start Date & Time</label><input type="datetime-local" id="f-date"></div>
+    <div class="form-row"><label>Description</label><textarea id="f-desc" rows="3" placeholder="Rules, eligibility..."></textarea></div>
+    <div class="form-submit-row">
+      <button class="btn btn-primary" onclick="createTournament()">Create Tournament</button>
+      <button class="btn btn-secondary" onclick="goPage('home')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MY ENTRIES -->
+<div class="page" id="page-myteam">
+  <div class="page-title">My Entries</div>
+  <div class="page-subtitle">Tournaments you've joined</div>
+  <div class="my-t-table">
+    <table><thead><tr><th>Tournament</th><th>Game</th><th>Entry Fee</th><th>Status</th><th>Result</th><th>Action</th></tr></thead>
+    <tbody id="my-entries-body"></tbody></table>
+  </div>
+</div>
+
+<!-- WALLET -->
+<div class="page" id="page-wallet">
+  <div class="page-title">My Wallet</div>
+  <div class="page-subtitle">Add money via PhonePe — UPI, cards, netbanking</div>
+  <div class="wallet-hero">
+    <div class="wallet-icon">💰</div>
+    <div>
+      <div class="wallet-balance-label">Available Balance</div>
+      <div class="wallet-balance-amount" id="wallet-bal-display">₹0</div>
+      <div class="wallet-actions">
+        <button class="btn btn-success btn-sm" onclick="document.getElementById('add-input').focus()">+ Add Money</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('withdraw-input').focus()">Withdraw</button>
+      </div>
+    </div>
+  </div>
+  <div class="wallet-grid">
+    <div class="wallet-action-card">
+      <div class="wallet-action-title">Add Money via PhonePe</div>
+      <div class="wallet-input-group">
+        <input type="number" id="add-input" placeholder="Enter amount (₹)" min="1">
+      </div>
+      <div class="quick-amounts">
+        <button class="btn btn-secondary btn-sm" onclick="setAddAmt(100)">₹100</button>
+        <button class="btn btn-secondary btn-sm" onclick="setAddAmt(250)">₹250</button>
+        <button class="btn btn-secondary btn-sm" onclick="setAddAmt(500)">₹500</button>
+        <button class="btn btn-secondary btn-sm" onclick="setAddAmt(1000)">₹1000</button>
+      </div>
+      <button class="btn btn-phonepe btn-full" style="margin-top:14px" id="pay-btn" onclick="initiateWalletTopup()">
+        <span class="phonepe-logo">P</span> Pay with PhonePe
+      </button>
+      <div class="payment-note">UPI · Debit/Credit Card · Net Banking · Wallet<br>Secured by PhonePe Payment Gateway</div>
+    </div>
+    <div class="wallet-action-card">
+      <div class="wallet-action-title">Withdraw</div>
+      <div class="wallet-input-group">
+        <input type="number" id="withdraw-input" placeholder="Enter amount" min="100">
+        <button class="btn btn-danger btn-sm" onclick="withdrawMoney()">Withdraw</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">Minimum ₹100 · Processed in 24 hours to your bank account.</div>
+    </div>
+  </div>
+  <div class="txn-list">
+    <div class="txn-header">Transaction History</div>
+    <div id="txn-body"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="page-title">Admin Panel</div>
+  <div class="page-subtitle">Manage tournaments and declare results</div>
+  <div class="my-t-table">
+    <table><thead><tr><th>Tournament</th><th>Game</th><th>Slots</th><th>Entries</th><th>Prize</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="admin-body"></tbody></table>
+  </div>
+</div>
+
+<!-- TOURNAMENT MODAL -->
+<div class="modal-overlay" id="t-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-details"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="modal-join-btn">Join</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── State ────────────────────────────────────────────────────────
+let wallet = 0;
+let transactions = [];
+let myEntries = [];
+let activeFilter = "all";
+let nextId = 7;
+
+let tournaments = [
+  { id:1, name:"BGMI Grand Masters S4", game:"BGMI", mode:"Squad (4v4)", fee:50, prize:5000, slots:16, joined:7, status:"open", date:"2026-04-05T18:00", desc:"Top 16 squads compete. Fair play enforced.", colorClass:"game-bgmi", gameEmoji:"🎮" },
+  { id:2, name:"Valorant Champions Cup", game:"Valorant", mode:"5v5", fee:100, prize:10000, slots:8, joined:5, status:"open", date:"2026-04-06T20:00", desc:"5v5 competitive Valorant. All maps enabled.", colorClass:"game-valorant", gameEmoji:"🔫" },
+  { id:3, name:"Free Fire Clash Weekend", game:"Free Fire", mode:"Squad (4v4)", fee:30, prize:2000, slots:24, joined:19, status:"live", date:"2026-04-01T16:00", desc:"Live now! 24-squad battle royale.", colorClass:"game-freefire", gameEmoji:"🔥" },
+  { id:4, name:"CODM Ranked Series #7", game:"CODM", mode:"5v5", fee:75, prize:7500, slots:12, joined:3, status:"soon", date:"2026-04-10T19:00", desc:"Registration open. Starts April 10.", colorClass:"game-codm", gameEmoji:"💣" },
+  { id:5, name:"BGMI Solo Showdown", game:"BGMI", mode:"Solo", fee:20, prize:1500, slots:32, joined:32, status:"closed", date:"2026-03-30T15:00", desc:"Solo BR. Top 5 win prizes.", colorClass:"game-bgmi", gameEmoji:"🎮" },
+  { id:6, name:"CS2 Invitational Open", game:"CS2", mode:"5v5", fee:150, prize:15000, slots:8, joined:2, status:"soon", date:"2026-04-15T21:00", desc:"Premier CS2 event. Best 8 teams.", colorClass:"game-cs2", gameEmoji:"🎯" }
+];
+
+// ─── Handle payment redirect from server ─────────────────────────
+window.addEventListener("load", () => {
+  const params = new URLSearchParams(window.location.search);
+  const payment = params.get("payment");
+  if (payment === "success") {
+    const amtPaise = parseInt(params.get("amount") || "0");
+    const amtRupees = amtPaise / 100;
+    const type = params.get("type");
+    const meta = JSON.parse(decodeURIComponent(params.get("meta") || "{}"));
+
+    if (type === "wallet_topup") {
+      wallet += amtRupees;
+      transactions.unshift({ desc: "Wallet Top-up via PhonePe", amount: amtRupees, type: "credit", date: new Date().toLocaleDateString() });
+      showToast(`₹${amtRupees} added to wallet via PhonePe! 🎉`, "success");
+    } else if (type === "tournament_entry" && meta.tournamentId) {
+      const t = tournaments.find(x => x.id === meta.tournamentId);
+      if (t) {
+        t.joined++;
+        myEntries.push({ id: t.id, name: t.name, game: t.game, fee: t.fee, status: t.status, result: "Pending" });
+        transactions.unshift({ desc: `Entry: ${t.name}`, amount: t.fee, type: "debit", date: new Date().toLocaleDateString() });
+        showToast(`Joined "${t.name}" via PhonePe! 🏆`, "success");
+      }
+    }
+    updateNavBalance();
+    // Clean URL
+    window.history.replaceState({}, "", "/");
+  } else if (payment === "failed") {
+    showToast("Payment failed or cancelled.", "error");
+    window.history.replaceState({}, "", "/");
+  }
+  renderTournaments();
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────
+function updateNavBalance() {
+  document.getElementById("nav-balance").textContent = "₹" + wallet.toLocaleString();
+}
+
+function goPage(p) {
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(el => el.classList.remove("active"));
+  document.getElementById("page-" + p).classList.add("active");
+  const tabs = document.querySelectorAll(".nav-tab");
+  const map = { home:0, create:1, myteam:2, wallet:3, admin:4 };
+  if (map[p] !== undefined) tabs[map[p]].classList.add("active");
+  if (p === "home") renderTournaments();
+  if (p === "myteam") renderMyEntries();
+  if (p === "wallet") renderWallet();
+  if (p === "admin") renderAdmin();
+}
+
+function getStatusBadge(s) {
+  if (s === "live") return '<span class="badge badge-live">● Live</span>';
+  if (s === "open") return '<span class="badge badge-open">Open</span>';
+  if (s === "soon") return '<span class="badge badge-soon">Coming Soon</span>';
+  return '<span class="badge badge-closed">Closed</span>';
+}
+
+function filterGame(game, el) {
+  activeFilter = game;
+  document.querySelectorAll(".tag-chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  renderTournaments();
+}
+
+// ─── Render Tournaments ───────────────────────────────────────────
+function renderTournaments() {
+  const list = activeFilter === "all" ? tournaments : tournaments.filter(t => t.game === activeFilter);
+  const grid = document.getElementById("tournaments-grid");
+  if (!list.length) { grid.innerHTML = '<div style="text-align:center;padding:60px;color:var(--muted)">No tournaments found.</div>'; return; }
+  grid.innerHTML = list.map(t => {
+    const pct = Math.round((t.joined / t.slots) * 100);
+    return `
+    <div class="t-card" onclick="openTournament(${t.id})">
+      <div class="t-card-banner ${t.colorClass}">${t.gameEmoji} ${t.game}</div>
+      <div class="t-card-body">
+        <div class="t-card-title">${t.name}</div>
+        <div class="t-card-meta">${getStatusBadge(t.status)}<span class="badge" style="background:var(--bg3);color:var(--muted);border:1px solid var(--border)">${t.mode}</span></div>
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-label">Prize</div><div class="t-stat-val prize-val">₹${t.prize.toLocaleString()}</div></div>
+          <div class="t-stat"><div class="t-stat-label">Entry</div><div class="t-stat-val">₹${t.fee}</div></div>
+          <div class="t-stat"><div class="t-stat-label">Slots</div><div class="t-stat-val">${t.joined}/${t.slots}</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill ${t.status==='open'||t.status==='live'?'green':''}" style="width:${pct}%"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;margin-bottom:12px">${pct}% filled</div>
+        <button class="btn ${t.status==='open'?'btn-primary':'btn-secondary'} btn-full" style="pointer-events:none">
+          ${t.status==='open'?'Join — ₹'+t.fee:t.status==='live'?'In Progress':t.status==='soon'?'Coming Soon':'Closed'}
+        </button>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("stat-active").textContent = tournaments.filter(t => t.status==="open"||t.status==="live").length;
+  document.getElementById("stat-prize").textContent = "₹" + tournaments.reduce((s,t)=>s+t.prize,0).toLocaleString();
+  document.getElementById("stat-entries").textContent = myEntries.length;
+  document.getElementById("stat-winnings").textContent = "₹" + transactions.filter(t=>t.type==="win").reduce((s,t)=>s+t.amount,0).toLocaleString();
+}
+
+// ─── Tournament Modal ─────────────────────────────────────────────
+function openTournament(id) {
+  const t = tournaments.find(x => x.id === id);
+  document.getElementById("modal-title").textContent = t.name;
+  const alreadyJoined = myEntries.find(e => e.id === id);
+  document.getElementById("modal-details").innerHTML = `
+    <div class="modal-detail-row"><span class="modal-detail-label">Game</span><span>${t.game}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Mode</span><span>${t.mode}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Prize Pool</span><span style="color:var(--gold);font-weight:600">₹${t.prize.toLocaleString()}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Entry Fee</span><span>₹${t.fee}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Slots</span><span>${t.joined} / ${t.slots}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Status</span><span>${getStatusBadge(t.status)}</span></div>
+    <div class="modal-detail-row"><span class="modal-detail-label">Date</span><span>${new Date(t.date).toLocaleString()}</span></div>
+    <div style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.6">${t.desc}</div>
+  `;
+  const btn = document.getElementById("modal-join-btn");
+  if (alreadyJoined) {
+    btn.textContent = "✓ Already Joined"; btn.className = "btn btn-gold"; btn.onclick = null;
+  } else if (t.status !== "open") {
+    btn.textContent = t.status === "live" ? "In Progress" : "Not Open"; btn.className = "btn btn-secondary"; btn.onclick = null;
+  } else if (t.joined >= t.slots) {
+    btn.textContent = "Tournament Full"; btn.className = "btn btn-secondary"; btn.onclick = null;
+  } else {
+    btn.innerHTML = `<span class="phonepe-logo">P</span> &nbsp;Pay ₹${t.fee} via PhonePe`;
+    btn.className = "btn btn-phonepe";
+    btn.style.display = "flex"; btn.style.alignItems = "center"; btn.style.justifyContent = "center"; btn.style.gap = "8px";
+    btn.onclick = () => initiateTournamentEntry(t);
+  }
+  document.getElementById("t-modal").classList.add("open");
+}
+
+function closeModal() { document.getElementById("t-modal").classList.remove("open"); }
+
+// ─── PhonePe: Wallet Top-up ───────────────────────────────────────
+async function initiateWalletTopup() {
+  const amt = parseFloat(document.getElementById("add-input").value);
+  if (!amt || amt < 1) { showToast("Enter a valid amount (min ₹1)", "error"); return; }
+  const amtPaise = Math.round(amt * 100);
+  const btn = document.getElementById("pay-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Redirecting...';
+  try {
+    const res = await fetch("/api/payment/initiate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount: amtPaise, userId: "USER_001", type: "wallet_topup", meta: {} })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = data.payUrl;
+    } else {
+      showToast("Payment init failed: " + data.message, "error");
+      btn.disabled = false;
+      btn.innerHTML = '<span class="phonepe-logo">P</span> Pay with PhonePe';
+    }
+  } catch (err) {
+    showToast("Server error. Is the backend running?", "error");
+    btn.disabled = false;
+    btn.innerHTML = '<span class="phonepe-logo">P</span> Pay with PhonePe';
+  }
+}
+
+// ─── PhonePe: Tournament Entry ────────────────────────────────────
+async function initiateTournamentEntry(t) {
+  const btn = document.getElementById("modal-join-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Redirecting to PhonePe...';
+  try {
+    const res = await fetch("/api/payment/initiate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        amount: t.fee * 100,  // paise
+        userId: "USER_001",
+        type: "tournament_entry",
+        meta: { tournamentId: t.id, tournamentName: t.name }
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      window.location.href = data.payUrl;
+    } else {
+      showToast("Payment failed: " + data.message, "error");
+      btn.disabled = false;
+    }
+  } catch (err) {
+    showToast("Server error. Is the backend running?", "error");
+    btn.disabled = false;
+  }
+}
+
+// ─── Wallet ───────────────────────────────────────────────────────
+function setAddAmt(v) { document.getElementById("add-input").value = v; }
+
+function withdrawMoney() {
+  const amt = parseInt(document.getElementById("withdraw-input").value);
+  if (!amt || amt < 100) { showToast("Minimum withdrawal is ₹100", "error"); return; }
+  if (amt > wallet) { showToast("Insufficient balance", "error"); return; }
+  wallet -= amt;
+  transactions.unshift({ desc: "Withdrawal Requested", amount: amt, type: "debit", date: new Date().toLocaleDateString() });
+  document.getElementById("withdraw-input").value = "";
+  renderWallet();
+  showToast(`₹${amt} withdrawal initiated!`, "success");
+}
+
+function renderWallet() {
+  document.getElementById("wallet-bal-display").textContent = "₹" + wallet.toLocaleString();
+  updateNavBalance();
+  const body = document.getElementById("txn-body");
+  if (!transactions.length) { body.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">No transactions yet.</div>'; return; }
+  body.innerHTML = transactions.map(t => `
+    <div class="txn-item">
+      <div><div class="txn-desc">${t.desc}</div><div class="txn-date">${t.date}</div></div>
+      <div class="${t.type==='credit'||t.type==='win'?'txn-amount-pos':'txn-amount-neg'}">
+        ${t.type==='credit'||t.type==='win'?'+':'-'}₹${t.amount.toLocaleString()}
+      </div>
+    </div>`).join("");
+}
+
+// ─── My Entries ───────────────────────────────────────────────────
+function renderMyEntries() {
+  const body = document.getElementById("my-entries-body");
+  if (!myEntries.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--muted)">No entries yet.</td></tr>'; return; }
+  body.innerHTML = myEntries.map(e => `
+    <tr>
+      <td style="font-weight:500">${e.name}</td><td>${e.game}</td><td>₹${e.fee}</td>
+      <td>${getStatusBadge(e.status)}</td>
+      <td style="color:${e.result==='Won'?'var(--accent2)':e.result==='Pending'?'var(--warn)':'var(--muted)'}">${e.result}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="openTournament(${e.id})">View</button></td>
+    </tr>`).join("");
+}
+
+// ─── Create Tournament ────────────────────────────────────────────
+function createTournament() {
+  const name = document.getElementById("f-name").value.trim();
+  const game = document.getElementById("f-game").value;
+  const mode = document.getElementById("f-mode").value;
+  const fee = parseInt(document.getElementById("f-fee").value) || 0;
+  const prize = parseInt(document.getElementById("f-prize").value) || 0;
+  const slots = parseInt(document.getElementById("f-slots").value) || 0;
+  const status = document.getElementById("f-status").value;
+  const date = document.getElementById("f-date").value;
+  const desc = document.getElementById("f-desc").value.trim();
+  if (!name || !slots || !date) { showToast("Fill in all required fields.", "error"); return; }
+  const colorMap = { BGMI:"game-bgmi", Valorant:"game-valorant", "Free Fire":"game-freefire", CODM:"game-codm", "PUBG PC":"game-pubg", CS2:"game-cs2" };
+  const emojiMap = { BGMI:"🎮", Valorant:"🔫", "Free Fire":"🔥", CODM:"💣", "PUBG PC":"🎯", CS2:"🎯" };
+  tournaments.unshift({ id: nextId++, name, game, mode, fee, prize, slots, joined:0, status, date, desc: desc||"No description.", colorClass: colorMap[game]||"game-bgmi", gameEmoji: emojiMap[game]||"🎮" });
+  ["f-name","f-fee","f-prize","f-slots","f-date","f-desc"].forEach(id => document.getElementById(id).value = "");
+  showToast("Tournament created!", "success");
+  goPage("home");
+}
+
+// ─── Admin ────────────────────────────────────────────────────────
+function renderAdmin() {
+  document.getElementById("admin-body").innerHTML = tournaments.map(t => `
+    <tr>
+      <td style="font-weight:500">${t.name}</td><td>${t.game}</td><td>${t.slots}</td><td>${t.joined}</td>
+      <td style="color:var(--gold)">₹${t.prize.toLocaleString()}</td><td>${getStatusBadge(t.status)}</td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${t.status!=='live'?`<button class="btn btn-success btn-sm" onclick="setStatus(${t.id},'live')">Go Live</button>`:""}
+        ${t.status!=='closed'?`<button class="btn btn-danger btn-sm" onclick="setStatus(${t.id},'closed')">Close</button>`:""}
+        <button class="btn btn-gold btn-sm" onclick="declareWinner(${t.id})">Declare</button>
+        <button class="btn btn-secondary btn-sm" onclick="deleteTournament(${t.id})">Delete</button>
+      </div></td>
+    </tr>`).join("");
+}
+
+function setStatus(id, s) {
+  const t = tournaments.find(x => x.id === id);
+  t.status = s;
+  myEntries.filter(e => e.id === id).forEach(e => e.status = s);
+  showToast(`"${t.name}" is now ${s}!`, "success");
+  renderAdmin();
+}
+
+function deleteTournament(id) {
+  const t = tournaments.find(x => x.id === id);
+  tournaments = tournaments.filter(x => x.id !== id);
+  showToast(`Deleted "${t.name}"`, "success");
+  renderAdmin();
+}
+
+function declareWinner(id) {
+  const t = tournaments.find(x => x.id === id);
+  const entry = myEntries.find(e => e.id === id);
+  if (entry) {
+    entry.result = "Won";
+    const prize = Math.round(t.prize * 0.4);
+    wallet += prize;
+    transactions.unshift({ desc: `🏆 Prize: ${t.name}`, amount: prize, type: "win", date: new Date().toLocaleDateString() });
+    updateNavBalance();
+    showToast(`You won ₹${prize} from "${t.name}"! 🏆`, "success");
+  } else {
+    showToast("Winner declared for other players!", "success");
+  }
+  setStatus(id, "closed");
+}
+
+// ─── Toast ────────────────────────────────────────────────────────
+function showToast(msg, type = "") {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "show " + type;
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = "", 3500);
+}
+
+document.getElementById("t-modal").addEventListener("click", e => { if (e.target === document.getElementById("t-modal")) closeModal(); });
+renderTournaments();
+</script>
+</body>
+</html>
